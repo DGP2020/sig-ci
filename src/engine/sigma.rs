@@ -35,7 +35,7 @@ struct RawSigmaRule {
     tags: Vec<String>,
     level: Option<String>,
     logsource: Option<RawLogSource>,
-    detection: Option<HashMap<String, serde_yaml_ng::Value>>,
+    detection: Option<HashMap<String, serde_json::Value>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -240,7 +240,7 @@ impl SigmaRule {
     /// Parses and compiles a Sigma rule from a YAML string with a source path for error reporting.
     pub fn from_yaml_str(content: &str, path: &Path) -> Result<Self, SigCiError> {
         let raw: RawSigmaRule =
-            serde_yaml_ng::from_str(content).map_err(|err| SigCiError::SigmaParse {
+            serde_saphyr::from_str(content).map_err(|err| SigCiError::SigmaParse {
                 path: path.to_path_buf(),
                 reason: err.to_string(),
             })?;
@@ -380,23 +380,23 @@ fn is_yaml_file(path: &Path) -> bool {
     )
 }
 
-fn compile_selection(val: &serde_yaml_ng::Value, path: &Path) -> Result<Selection, SigCiError> {
+fn compile_selection(val: &serde_json::Value, path: &Path) -> Result<Selection, SigCiError> {
     match val {
-        serde_yaml_ng::Value::Mapping(map) => {
+        serde_json::Value::Object(map) => {
             let group = compile_field_group(map, path)?;
             Ok(Selection::FieldGroups(vec![group]))
         }
-        serde_yaml_ng::Value::Sequence(seq) => {
+        serde_json::Value::Array(seq) => {
             if seq.is_empty() {
                 return Err(SigCiError::SigmaParse {
                     path: path.to_path_buf(),
                     reason: "selection sequence cannot be empty".to_string(),
                 });
             }
-            if seq.iter().all(|item| item.is_mapping()) {
+            if seq.iter().all(|item| item.is_object()) {
                 let mut groups = Vec::with_capacity(seq.len());
                 for item in seq {
-                    if let serde_yaml_ng::Value::Mapping(map) = item {
+                    if let serde_json::Value::Object(map) = item {
                         groups.push(compile_field_group(map, path)?);
                     }
                 }
@@ -418,15 +418,11 @@ fn compile_selection(val: &serde_yaml_ng::Value, path: &Path) -> Result<Selectio
 }
 
 fn compile_field_group(
-    map: &serde_yaml_ng::Mapping,
+    map: &serde_json::Map<String, serde_json::Value>,
     path: &Path,
 ) -> Result<FieldGroup, SigCiError> {
     let mut matchers = Vec::with_capacity(map.len());
-    for (k, v) in map {
-        let key_str = k.as_str().ok_or_else(|| SigCiError::SigmaParse {
-            path: path.to_path_buf(),
-            reason: "field key in selection mapping must be a string".to_string(),
-        })?;
+    for (key_str, v) in map {
         matchers.push(compile_field_matcher(key_str, v, path)?);
     }
     Ok(FieldGroup { matchers })
@@ -444,7 +440,7 @@ enum MatchMode {
 
 fn compile_field_matcher(
     field_spec: &str,
-    val: &serde_yaml_ng::Value,
+    val: &serde_json::Value,
     path: &Path,
 ) -> Result<FieldMatcher, SigCiError> {
     let mut parts = field_spec.split('|');
@@ -484,7 +480,7 @@ fn compile_field_matcher(
 
     let mut patterns = Vec::new();
     match val {
-        serde_yaml_ng::Value::Sequence(seq) => {
+        serde_json::Value::Array(seq) => {
             if seq.is_empty() {
                 return Err(SigCiError::SigmaParse {
                     path: path.to_path_buf(),
@@ -505,7 +501,7 @@ fn compile_field_matcher(
                 }
             }
         }
-        serde_yaml_ng::Value::Null => {
+        serde_json::Value::Null => {
             patterns.push(ValueMatcher::Null);
         }
         scalar => {
@@ -526,11 +522,11 @@ fn compile_field_matcher(
     })
 }
 
-fn yaml_scalar_to_string(val: &serde_yaml_ng::Value, path: &Path) -> Result<String, SigCiError> {
+fn yaml_scalar_to_string(val: &serde_json::Value, path: &Path) -> Result<String, SigCiError> {
     match val {
-        serde_yaml_ng::Value::String(s) => Ok(s.clone()),
-        serde_yaml_ng::Value::Number(n) => Ok(n.to_string()),
-        serde_yaml_ng::Value::Bool(b) => Ok(b.to_string()),
+        serde_json::Value::String(s) => Ok(s.clone()),
+        serde_json::Value::Number(n) => Ok(n.to_string()),
+        serde_json::Value::Bool(b) => Ok(b.to_string()),
         _ => Err(SigCiError::SigmaParse {
             path: path.to_path_buf(),
             reason: format!("expected scalar value in selection, found `{val:?}`"),

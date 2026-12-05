@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -31,10 +34,13 @@ jobs:
       - name: Lint with Clippy
         run: cargo clippy --all-targets -- -D warnings
 
-      - name: Security audit
-        uses: rustsec/audit-check@v2
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-audit
+
+      - name: Security audit
+        run: cargo audit
 
       - name: Run unit and integration test suite
         run: cargo test --all-targets
