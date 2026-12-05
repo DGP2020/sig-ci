@@ -1,0 +1,22 @@
+title: Linux Shadow Password File Credential Access
+id: 10000000-0000-4000-8000-000000000002
+status: stable
+description: Detects unauthorized process access or reading of /etc/shadow while filtering legitimate PAM and dpkg maintenance utilities.
+tags:
+  - attack.credential_access
+  - attack.t1003.008
+level: high
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_shadow:
+    CommandLine|contains: '/etc/shadow'
+  filter_legitimate_auth:
+    Image|endswith:
+      - '/unix_chkpwd'
+      - '/pam_extrausers_chkpwd'
+      - '/chage'
+      - '/vipw'
+      - '/dpkg'
+  condition: selection_shadow and not filter_legitimate_auth

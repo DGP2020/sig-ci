@@ -1,0 +1,16 @@
+{"id":"ben-001","category":"process_creation","Image":"/usr/bin/curl","CommandLine":"curl -fsS http://127.0.0.1:8080/healthz","User":"prometheus"}
+{"id":"ben-002","category":"process_creation","Image":"/usr/bin/curl","CommandLine":"curl -s https://deb.debian.org/debian/dists/bookworm/Release -o /tmp/Release","User":"root"}
+{"id":"ben-003","category":"process_creation","Image":"/usr/bin/wget","CommandLine":"wget -q https://archive.ubuntu.com/ubuntu/ls-lR.gz -O /var/cache/ls-lR.gz","User":"root"}
+{"id":"ben-004","category":"process_creation","Image":"/sbin/unix_chkpwd","CommandLine":"/sbin/unix_chkpwd root nullok","User":"root"}
+{"id":"ben-005","category":"process_creation","Image":"/usr/sbin/unix_chkpwd","CommandLine":"/usr/sbin/unix_chkpwd ubuntu chkexpiry /etc/shadow","User":"root"}
+{"id":"ben-006","category":"process_creation","Image":"/usr/bin/chage","CommandLine":"/usr/bin/chage -l ubuntu /etc/shadow","User":"root"}
+{"id":"ben-007","category":"process_creation","Image":"/usr/bin/nc","CommandLine":"nc -z -w 2 10.0.0.15 5432","User":"postgres"}
+{"id":"ben-008","category":"process_creation","Image":"/usr/bin/python3","CommandLine":"python3 -c 'import sys, json; print(json.dumps({\"ok\": True}))'","User":"deploy"}
+{"id":"ben-009","category":"process_creation","Image":"/usr/bin/base64","CommandLine":"base64 /etc/hostname","User":"deploy"}
+{"id":"ben-010","category":"process_creation","Image":"/usr/sbin/cron","CommandLine":"run-parts --report /etc/cron.hourly","User":"root"}
+{"id":"ben-011","category":"network_connection","Image":"/usr/bin/curl","DestinationIp":"10.0.12.40","DestinationPort":8080,"User":"prometheus"}
+{"id":"ben-012","category":"network_connection","Image":"/usr/lib/apt/methods/https","DestinationIp":"151.101.2.132","DestinationPort":443,"User":"_apt"}
+{"id":"ben-013","category":"process_creation","Image":"/bin/chmod","CommandLine":"chmod 644 /var/www/html/index.html","User":"deploy"}
+{"id":"ben-014","category":"process_creation","Image":"/usr/bin/docker","CommandLine":"docker ps --filter status=running","User":"ubuntu","container_name":"ci-runner"}
+{"id":"ben-015","category":"process_creation","Image":"/bin/systemctl","CommandLine":"systemctl is-active --quiet nginx.service","User":"root"}
+{"id":"ben-016","category":"process_creation","Image":"/usr/sbin/logrotate","CommandLine":"logrotate /etc/logrotate.conf --state /var/log/logrotate.status","User":"root"}

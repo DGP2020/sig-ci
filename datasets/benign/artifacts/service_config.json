@@ -1,0 +1,12 @@
+{
+  "service": "telemetry-collector",
+  "autosave": true,
+  "cpu_threads": 4,
+  "pools": [
+    {
+      "name": "primary-ingest",
+      "url": "https://ingest.internal.example.net:8443/v1/events",
+      "tls": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+title: Linux Interactive Reverse Shell Execution (Baseline)
+id: 10000000-0000-4000-8000-000000000003
+status: experimental
+description: Untuned baseline rule matching netcat, /dev/tcp, or python3 -c invocations broadly.
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.t1059.006
+level: high
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - '/dev/tcp/'
+      - 'nc '
+      - 'python3 -c'
+  condition: selection

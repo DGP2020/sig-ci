@@ -1,0 +1,15 @@
+title: Linux Shadow Password File Credential Access (Baseline)
+id: 10000000-0000-4000-8000-000000000002
+status: experimental
+description: Untuned baseline rule matching any reference to /etc/shadow without PAM unix_chkpwd exclusions.
+tags:
+  - attack.credential_access
+  - attack.t1003.008
+level: high
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains: '/etc/shadow'
+  condition: selection

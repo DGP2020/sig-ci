@@ -1,0 +1,17 @@
+title: Linux Curl or Wget Download Piped to Shell (Baseline)
+id: 10000000-0000-4000-8000-000000000001
+status: experimental
+description: Untuned baseline rule matching any curl or wget process execution without piping or localhost exclusions.
+tags:
+  - attack.execution
+  - attack.t1059.004
+level: medium
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - 'curl'
+      - 'wget'
+  condition: selection

@@ -1,0 +1,21 @@
+title: Linux Systemd Service Persistence or Anti-Forensic Log Clearing (Untuned Baseline)
+id: 10000000-0000-4000-8000-000000000007
+status: experimental
+description: Untuned baseline rule alerting on any systemctl, systemd path, /var/log reference, or history access.
+tags:
+  - attack.persistence
+  - attack.defense_evasion
+  - attack.t1543.002
+  - attack.t1070.004
+level: medium
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_broad:
+    CommandLine|contains:
+      - 'systemctl'
+      - '/etc/systemd/system'
+      - '/var/log/'
+      - '.bash_history'
+  condition: selection_broad

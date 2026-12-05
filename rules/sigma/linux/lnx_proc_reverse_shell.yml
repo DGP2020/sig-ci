@@ -1,0 +1,18 @@
+title: Linux Interactive Reverse Shell Execution
+id: 10000000-0000-4000-8000-000000000003
+status: stable
+description: Detects interactive reverse shells over /dev/tcp, netcat -e, or Python pty.spawn while excluding benign nc port readiness checks.
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.t1059.006
+level: critical
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_rev_shell:
+    CommandLine|re: '(/dev/tcp/[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/[0-9]+|nc\s+.*-e\s+/bin/(ba)?sh|pty\.spawn\(["'']/bin/(ba)?sh["'']\))'
+  filter_port_probe:
+    CommandLine|contains: 'nc -z'
+  condition: selection_rev_shell and not filter_port_probe

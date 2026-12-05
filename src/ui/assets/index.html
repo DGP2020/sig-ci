@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sig-ci</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="#main-content">sig-ci</a>
+
+      <nav aria-label="Detection workflows" class="primary-nav">
+        <div role="tablist" aria-label="sig-ci workflows" class="tablist">
+          <button type="button" role="tab" id="tab-gate" data-tab="gate" aria-selected="true" aria-controls="panel-gate" tabindex="0">Gate</button>
+          <button type="button" role="tab" id="tab-diff" data-tab="diff" aria-selected="false" aria-controls="panel-diff" tabindex="-1">Diff</button>
+          <button type="button" role="tab" id="tab-replay" data-tab="replay" aria-selected="false" aria-controls="panel-replay" tabindex="-1">Replay</button>
+          <button type="button" role="tab" id="tab-validate" data-tab="validate" aria-selected="false" aria-controls="panel-validate" tabindex="-1">Validate</button>
+          <button type="button" role="tab" id="tab-bench" data-tab="bench" aria-selected="false" aria-controls="panel-bench" tabindex="-1">Bench</button>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="toggle-cli-drawer" class="btn-topbar" aria-expanded="false" aria-controls="cli-drawer">CLI Command</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell" tabindex="-1">
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">Detection Regression Harness</h1>
+      <p class="hero-statement">Verify Linux Sigma and YARA rules against attack telemetry and benign baselines before rules ship.</p>
+    </section>
+
+    <section id="cli-drawer" class="cli-drawer" aria-label="Equivalent CLI command" hidden>
+      <div class="window-chrome" data-ui>
+        <div class="window-bar">
+          <span class="window-title">CLI / EQUIVALENT COMMAND</span>
+          <button type="button" id="copy-cli-btn" class="window-bar-btn">Copy</button>
+        </div>
+        <div class="cli-drawer-body">
+          <pre><code id="cli-preview"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench-stack">
+      <!-- GATE PANEL -->
+      <section id="panel-gate" role="tabpanel" aria-labelledby="tab-gate" class="workflow-panel">
+        <div class="window-chrome" data-ui>
+          <div class="window-bar">
+            <span class="window-title">GATE / RECALL &amp; FALSE-POSITIVE THRESHOLDS</span>
+            <span class="window-meta" aria-hidden="true">SIGMA + YARA</span>
+          </div>
+
+          <form class="runner-form" data-endpoint="/api/gate" data-cmd="gate" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="gate-rules">Rules directory</label>
+                <input id="gate-rules" name="rules" type="text" value="rules" required />
+              </div>
+              <div class="field">
+                <label for="gate-attack">Attack events (JSONL)</label>
+                <input id="gate-attack" name="attack" type="text" value="datasets/attack/events.jsonl" required />
+              </div>
+              <div class="field">
+                <label for="gate-benign">Benign events (JSONL)</label>
+                <input id="gate-benign" name="benign" type="text" value="datasets/benign/events.jsonl" required />
+              </div>
+              <div class="field">
+                <label for="gate-artifacts">Attack artifacts (optional)</label>
+                <input id="gate-artifacts" name="artifacts" type="text" value="datasets/attack/artifacts" />
+              </div>
+              <div class="field">
+                <label for="gate-benign-artifacts">Benign artifacts (optional)</label>
+                <input id="gate-benign-artifacts" name="benign_artifacts" type="text" value="datasets/benign/artifacts" />
+              </div>
+              <div class="field-pair">
+                <div class="field">
+                  <label for="gate-min-recall">Min recall (%)</label>
+                  <input id="gate-min-recall" name="min_recall" type="number" step="0.1" min="0" max="100" value="100.0" required />
+                </div>
+                <div class="field">
+                  <label for="gate-max-fp">Max false positives (%)</label>
+                  <input id="gate-max-fp" name="max_fp" type="number" step="0.1" min="0" max="100" value="0.0" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-run">Run Gate</button>
+              <span class="run-feedback" id="feedback-gate" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-slot" id="results-gate" aria-label="Gate evaluation results"></div>
+      </section>
+
+      <!-- DIFF PANEL -->
+      <section id="panel-diff" role="tabpanel" aria-labelledby="tab-diff" class="workflow-panel" hidden>
+        <div class="window-chrome" data-ui>
+          <div class="window-bar">
+            <span class="window-title">DIFF / BASELINE VS. TUNED RULES</span>
+            <span class="window-meta" aria-hidden="true">COMPARISON</span>
+          </div>
+
+          <form class="runner-form" data-endpoint="/api/diff" data-cmd="diff" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="diff-baseline">Baseline rules</label>
+                <input id="diff-baseline" name="baseline" type="text" value="datasets/baseline_rules" required />
+              </div>
+              <div class="field">
+                <label for="diff-tuned">Tuned rules</label>
+                <input id="diff-tuned" name="tuned" type="text" value="rules/sigma/linux" required />
+              </div>
+              <div class="field">
+                <label for="diff-attack">Attack events (JSONL)</label>
+                <input id="diff-attack" name="attack" type="text" value="datasets/attack/events.jsonl" required />
+              </div>
+              <div class="field">
+                <label for="diff-benign">Benign events (JSONL)</label>
+                <input id="diff-benign" name="benign" type="text" value="datasets/benign/events.jsonl" required />
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-run">Run Diff</button>
+              <span class="run-feedback" id="feedback-diff" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-slot" id="results-diff" aria-label="Differential analysis results"></div>
+      </section>
+
+      <!-- REPLAY PANEL -->
+      <section id="panel-replay" role="tabpanel" aria-labelledby="tab-replay" class="workflow-panel" hidden>
+        <div class="window-chrome" data-ui>
+          <div class="window-bar">
+            <span class="window-title">REPLAY / TELEMETRY &amp; ARTIFACT SCAN</span>
+            <span class="window-meta" aria-hidden="true">STREAMING</span>
+          </div>
+
+          <form class="runner-form" data-endpoint="/api/replay" data-cmd="replay" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="replay-rules">Rules directory</label>
+                <input id="replay-rules" name="rules" type="text" value="rules" required />
+              </div>
+              <div class="field">
+                <label for="replay-events">Events (JSONL, optional)</label>
+                <input id="replay-events" name="events" type="text" value="datasets/attack/events.jsonl" />
+              </div>
+              <div class="field">
+                <label for="replay-artifacts">Artifacts directory (optional)</label>
+                <input id="replay-artifacts" name="artifacts" type="text" value="datasets/attack/artifacts" />
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-run">Run Replay</button>
+              <span class="run-feedback" id="feedback-replay" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-slot" id="results-replay" aria-label="Replay results"></div>
+      </section>
+
+      <!-- VALIDATE PANEL -->
+      <section id="panel-validate" role="tabpanel" aria-labelledby="tab-validate" class="workflow-panel" hidden>
+        <div class="window-chrome" data-ui>
+          <div class="window-bar">
+            <span class="window-title">VALIDATE / SCHEMA, IDS &amp; ATT&amp;CK TAGS</span>
+            <span class="window-meta" aria-hidden="true">LINT</span>
+          </div>
+
+          <form class="runner-form" data-endpoint="/api/validate" data-cmd="validate" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="validate-rules">Rules directory</label>
+                <input id="validate-rules" name="rules" type="text" value="rules" required />
+              </div>
+              <div class="field checkbox-field">
+                <input id="validate-attack-tags" name="require_attack_tags" type="checkbox" checked />
+                <label for="validate-attack-tags">Require MITRE ATT&amp;CK tags</label>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-run">Validate Rules</button>
+              <span class="run-feedback" id="feedback-validate" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-slot" id="results-validate" aria-label="Validation results"></div>
+      </section>
+
+      <!-- BENCH PANEL -->
+      <section id="panel-bench" role="tabpanel" aria-labelledby="tab-bench" class="workflow-panel" hidden>
+        <div class="window-chrome" data-ui>
+          <div class="window-bar">
+            <span class="window-title">BENCH / COMPILE TIME &amp; LATENCY PERCENTILES</span>
+            <span class="window-meta" aria-hidden="true">PERFORMANCE</span>
+          </div>
+
+          <form class="runner-form" data-endpoint="/api/bench" data-cmd="bench" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="bench-rules">Rules directory</label>
+                <input id="bench-rules" name="rules" type="text" value="rules" required />
+              </div>
+              <div class="field">
+                <label for="bench-dataset">Dataset (JSONL)</label>
+                <input id="bench-dataset" name="dataset" type="text" value="datasets/benign/events.jsonl" required />
+              </div>
+              <div class="field">
+                <label for="bench-artifacts">Artifacts directory (optional)</label>
+                <input id="bench-artifacts" name="artifacts" type="text" value="datasets/attack/artifacts" />
+              </div>
+              <div class="field">
+                <label for="bench-iterations">Iterations</label>
+                <input id="bench-iterations" name="iterations" type="number" min="1" max="1000" value="50" required />
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-run">Run Benchmark</button>
+              <span class="run-feedback" id="feedback-bench" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="results-slot" id="results-bench" aria-label="Benchmark results"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>sig-ci</span>
+      <span>Sigma &amp; YARA Detection Regression Harness</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

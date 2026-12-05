@@ -1,0 +1,20 @@
+title: Linux SUID Privilege Escalation or Container Namespace Breakout (Untuned Baseline)
+id: 10000000-0000-4000-8000-000000000006
+status: experimental
+description: Untuned baseline rule alerting on any chmod, nsenter, capsh, or docker command.
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001
+  - attack.t1611
+level: medium
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_broad:
+    CommandLine|contains:
+      - 'chmod '
+      - 'nsenter'
+      - 'capsh'
+      - 'docker'
+  condition: selection_broad

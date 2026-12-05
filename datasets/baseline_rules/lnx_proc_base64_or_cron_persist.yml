@@ -1,0 +1,19 @@
+title: Linux Suspicious Base64 Decode to Interpreter or Cron Persistence (Baseline)
+id: 10000000-0000-4000-8000-000000000004
+status: experimental
+description: Untuned baseline rule matching any base64 or cron invocation without interpreter pipe checks.
+tags:
+  - attack.defense_evasion
+  - attack.persistence
+  - attack.t1027
+  - attack.t1053.003
+level: medium
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - 'base64'
+      - 'cron'
+  condition: selection

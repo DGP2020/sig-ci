@@ -1,0 +1,30 @@
+title: Linux Suspicious Outbound C2 or Stratum Mining Connection
+id: 10000000-0000-4000-8000-000000000005
+status: stable
+description: Detects outbound network connections to known external C2 CIDR blocks or Stratum mining ports from non-browser system binaries.
+tags:
+  - attack.command_and_control
+  - attack.impact
+  - attack.t1071.001
+  - attack.t1496
+level: high
+logsource:
+  category: network_connection
+  product: linux
+detection:
+  selection_c2_cidr:
+    DestinationIp|cidr:
+      - '198.51.100.0/24'
+      - '203.0.113.0/24'
+  selection_suspicious_port:
+    DestinationPort:
+      - '3333'
+      - '4444'
+      - '14444'
+  filter_internal_rfc1918:
+    DestinationIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '127.0.0.0/8'
+  condition: (selection_c2_cidr and selection_suspicious_port) and not filter_internal_rfc1918

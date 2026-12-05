@@ -1,0 +1,27 @@
+title: Linux Curl or Wget Download Piped to Shell
+id: 10000000-0000-4000-8000-000000000001
+status: stable
+description: Detects curl or wget fetching remote scripts and piping directly into a shell interpreter while excluding trusted localhost health checks.
+tags:
+  - attack.execution
+  - attack.t1059.004
+level: high
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_downloader:
+    CommandLine|contains:
+      - 'curl '
+      - 'wget '
+  selection_pipe_shell:
+    CommandLine|contains:
+      - '| bash'
+      - '| sh'
+      - '| /bin/bash'
+      - '| /bin/sh'
+  filter_localhost:
+    CommandLine|contains:
+      - '127.0.0.1'
+      - 'localhost'
+  condition: (selection_downloader and selection_pipe_shell) and not filter_localhost

@@ -1,0 +1,12 @@
+{
+  "autosave": true,
+  "cpu": true,
+  "pools": [
+    {
+      "algo": "rx/0",
+      "url": "stratum+tcp://198.51.100.88:3333",
+      "user": "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXft3XjrpDtQGv7SqSsaBYBb98uNbr2VBBEt7f2wfn3RVGQBEP3A",
+      "pass": "x"
+    }
+  ]
+}

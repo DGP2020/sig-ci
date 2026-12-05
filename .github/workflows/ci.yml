@@ -1,0 +1,82 @@
+name: sig-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  detection-ci:
+    name: Detection-as-Code Gate & Regression Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lint with Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Security audit
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run unit and integration test suite
+        run: cargo test --all-targets
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Validate Sigma and YARA rules
+        run: ./target/release/sig-ci validate --rules rules
+
+      - name: Run baseline vs. tuned differential analysis
+        run: |
+          ./target/release/sig-ci diff \
+            --baseline datasets/baseline_rules \
+            --tuned rules/sigma/linux \
+            --attack datasets/attack/events.jsonl \
+            --benign datasets/benign/events.jsonl \
+            --markdown-out target/diff_summary.md \
+            --json-out target/diff_summary.json
+          cat target/diff_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce CI recall & zero-FP regression gate
+        run: |
+          ./target/release/sig-ci gate \
+            --rules rules \
+            --attack datasets/attack/events.jsonl \
+            --benign datasets/benign/events.jsonl \
+            --artifacts datasets/attack/artifacts \
+            --benign-artifacts datasets/benign/artifacts \
+            --min-recall 100.0 \
+            --max-fp 0.0 \
+            --markdown-out target/gate_summary.md \
+            --json-out target/gate_summary.json
+          cat target/gate_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Benchmark rule compilation and streaming latency
+        run: |
+          ./target/release/sig-ci bench \
+            --rules rules \
+            --dataset datasets/benign/events.jsonl \
+            --artifacts datasets/attack/artifacts \
+            --iterations 50 \
+            --markdown-out target/bench_summary.md \
+            --json-out target/bench_summary.json
+          cat target/bench_summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,30 @@
+title: Linux SUID Privilege Escalation or Container Namespace Breakout
+id: 10000000-0000-4000-8000-000000000006
+status: stable
+description: Detects SUID bit abuse on system binaries, privileged nsenter host namespace breakout, or Docker socket mounting while excluding routine chmod file permissions.
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001
+  - attack.t1611
+level: critical
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_suid:
+    CommandLine|contains:
+      - 'chmod +s '
+      - 'chmod u+s '
+      - 'chmod 4755 '
+      - 'chmod 4777 '
+  selection_escape:
+    CommandLine|contains:
+      - 'nsenter --target 1'
+      - 'capsh --gid=0'
+      - '/var/run/docker.sock:/'
+  filter_safe_chmod:
+    CommandLine|contains:
+      - 'chmod 644 '
+      - 'chmod 755 '
+      - 'chmod 600 '
+  condition: (selection_suid or selection_escape) and not filter_safe_chmod

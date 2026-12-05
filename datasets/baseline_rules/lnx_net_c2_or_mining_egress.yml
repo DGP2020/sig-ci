@@ -1,0 +1,21 @@
+title: Linux Suspicious Outbound C2 or Stratum Mining Connection (Baseline)
+id: 10000000-0000-4000-8000-000000000005
+status: experimental
+description: Untuned baseline rule matching common service or high ports without external C2 CIDR filtering.
+tags:
+  - attack.command_and_control
+  - attack.impact
+  - attack.t1071.001
+  - attack.t1496
+level: medium
+logsource:
+  category: network_connection
+  product: linux
+detection:
+  selection:
+    DestinationPort:
+      - '3333'
+      - '4444'
+      - '8080'
+      - '14444'
+  condition: selection
